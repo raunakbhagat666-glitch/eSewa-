@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login to eSewa</title>
+<style>
+  :root{
+    --green:#60BB46;
+    --green-dark:#4A9C37;
+    --green-deep:#2E6B22;
+    --red:#ED1C24;
+    --ink:#1F2A20;
+    --muted:#6B7A6C;
+    --line:#DCE5DC;
+    --bg:#F3F7F2;
+    --radius:10px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    background:var(--green);
+    padding:0 22px;
+    height:62px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 1px 0 rgba(0,0,0,.06);
+  }
+  .logo{display:flex;align-items:center;gap:2px;text-decoration:none}
+  .logo svg{height:34px;width:auto;display:block}
+  .header-actions{display:flex;gap:10px;align-items:center}
+  .header-actions a{
+    font-size:13px;font-weight:600;text-decoration:none;
+    padding:8px 16px;border-radius:6px;transition:.18s;
+  }
+  .btn-ghost{color:#fff;border:1px solid rgba(255,255,255,.65)}
+  .btn-ghost:hover{background:rgba(255,255,255,.15)}
+  .btn-solid{background:#fff;color:var(--green-deep)}
+  .btn-solid:hover{background:#F0F8ED}
+
+  /* ---------- LAYOUT ---------- */
+  main{
+    flex:1;
+    display:grid;
+    grid-template-columns:1fr 460px;
+    max-width:1100px;
+    width:100%;
+    margin:34px auto;
+    padding:0 22px;
+    gap:34px;
+    align-items:stretch;
+  }
+
+  /* ---------- PROMO PANEL ---------- */
+  .promo{
+    background:linear-gradient(150deg,var(--green) 0%,#3F8A2C 60%,#2E6B22 100%);
+    border-radius:16px;
+    color:#fff;
+    padding:44px 40px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .promo::after{
+    content:"";
+    position:absolute;
+    width:340px;height:340px;
+    border-radius:50%;
+    border:44px solid rgba(255,255,255,.09);
+    right:-120px;bottom:-130px;
+  }
+  .promo h1{font-size:30px;line-height:1.25;margin-bottom:14px;position:relative}
+  .promo p{font-size:15px;line-height:1.6;color:rgba(255,255,255,.88);max-width:340px;position:relative}
+  .promo ul{list-style:none;margin-top:26px;display:grid;gap:12px;position:relative}
+  .promo li{display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,.94)}
+  .promo li span{
+    width:18px;height:18px;flex:0 0 18px;border-radius:50%;
+    background:rgba(255,255,255,.22);
+    display:grid;place-items:center;font-size:11px;font-weight:700;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:34px 32px;
+    box-shadow:0 10px 30px rgba(31,42,32,.07);
+  }
+  .card h2{font-size:22px;margin-bottom:6px}
+  .card .sub{font-size:13.5px;color:var(--muted);margin-bottom:24px}
+
+  .field{margin-bottom:16px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+  .input-wrap{
+    display:flex;align-items:center;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#FBFDFB;
+    transition:.16s;
+  }
+  .input-wrap:focus-within{
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(96,187,70,.18);
+    background:#fff;
+  }
+  .input-wrap.error{border-color:var(--red);box-shadow:0 0 0 3px rgba(237,28,36,.12)}
+  .prefix{
+    padding:0 10px 0 13px;
+    font-size:14px;color:var(--muted);font-weight:600;
+    border-right:1px solid var(--line);
+    height:44px;display:flex;align-items:center;
+  }
+  input{
+    flex:1;border:0;outline:0;background:transparent;
+    font-size:14.5px;font-family:inherit;color:var(--ink);
+    height:44px;padding:0 13px;min-width:0;
+  }
+  input::placeholder{color:#A9B6AA}
+
+  .eye{
+    border:0;background:transparent;cursor:pointer;
+    height:44px;width:44px;display:grid;place-items:center;
+    color:var(--muted);font-size:16px;
+  }
+  .eye:hover{color:var(--green-dark)}
+
+  .hint{font-size:12px;color:var(--red);margin-top:6px;display:none}
+  .hint.show{display:block}
+
+  .row{display:flex;align-items:center;justify-content:space-between;margin:4px 0 20px}
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+  .check input{width:15px;height:15px;height:15px;accent-color:var(--green);cursor:pointer}
+  .link{font-size:13px;font-weight:600;color:var(--green-deep);text-decoration:none}
+  .link:hover{text-decoration:underline}
+
+  .btn-primary{
+    width:100%;border:0;cursor:pointer;
+    background:var(--green);color:#fff;
+    font-size:15px;font-weight:700;font-family:inherit;
+    padding:13px;border-radius:var(--radius);
+    transition:.18s;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-primary[disabled]{opacity:.75;cursor:progress}
+
+  .spinner{
+    width:15px;height:15px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.45);
+    border-top-color:#fff;
+    animation:spin .7s linear infinite;
+    display:none;
+  }
+  .btn-primary.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .divider{
+    display:flex;align-items:center;gap:12px;
+    margin:22px 0;color:#9AA79B;font-size:12px;
+  }
+  .divider::before,.divider::after{
+    content:"";flex:1;height:1px;background:var(--line);
+  }
+
+  .alt{text-align:center;font-size:13.5px;color:var(--muted)}
+  .alt a{font-weight:700;color:var(--green-deep);text-decoration:none}
+  .alt a:hover{text-decoration:underline}
+
+  .secure{
+    margin-top:22px;display:flex;align-items:center;gap:7px;
+    font-size:11.5px;color:#9AA79B;justify-content:center;
+  }
+
+  footer{
+    text-align:center;
+    font-size:12px;
+    color:#8C9A8D;
+    padding:18px 20px 26px;
+  }
+  footer a{color:#7A8A7B;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,140%);
+    background:var(--ink);color:#fff;
+    padding:12px 20px;border-radius:8px;font-size:13.5px;
+    transition:transform .3s ease;z-index:99;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+    max-width:90vw;text-align:center;
+  }
+  .toast.show{transform:translate(-50%,0)}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    main{grid-template-columns:1fr;margin:22px auto;gap:20px}
+    .promo{display:none}
+    .card{padding:28px 22px}
+  }
+  @media (max-width:420px){
+    header{padding:0 14px;height:56px}
+    .logo svg{height:29px}
+    .header-actions a{padding:7px 12px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo" aria-label="eSewa home">
+    <svg viewBox="0 0 170 50" role="img" aria-label="eSewa">
+      <text x="2" y="33" font-family="Arial Black, Arial, sans-serif" font-size="31"
+            font-weight="900" fill="#ED1C24" letter-spacing="-1">eSewa</text>
+      <path d="M6 40 Q48 50 96 40 Q120 35 138 38"
+            stroke="#FFFFFF" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <circle cx="141" cy="37.5" r="3.4" fill="#FFFFFF"/>
+    </svg>
+  </a>
+  <nav class="header-actions">
+    <a href="#" class="btn-ghost">Login</a>
+    <a href="#" class="btn-solid">Register</a>
+  </nav>
+</header>
+
+<main>
+  <!-- PROMO -->
+  <section class="promo">
+    <h1>Nepal's own digital wallet.</h1>
+    <p>Pay bills, recharge mobile, send money and shop online — sabai eSewa bata, ek chin mai.</p>
+    <ul>
+      <li><span>✓</span> Instant mobile &amp; utility top-ups</li>
+      <li><span>✓</span> Free transfers between eSewa users</li>
+      <li><span>✓</span> Bank-grade security on every login</li>
+    </ul>
+  </section>
+
+  <!-- LOGIN CARD -->
+  <section class="card">
+    <h2>Login to eSewa</h2>
+    <p class="sub">Enter your registered mobile number and password.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="mobile">Mobile Number</label>
+        <div class="input-wrap" id="mobileWrap">
+          <span class="prefix">+977</span>
+          <input id="mobile" type="tel" inputmode="numeric" maxlength="10"
+                 placeholder="98XXXXXXXX" autocomplete="tel" />
+        </div>
+        <p class="hint" id="mobileHint">Valid 10 digit number halnu (98/97 bata suru).</p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap" id="passWrap">
+          <input id="password" type="password" placeholder="Enter your password"
+                 autocomplete="current-password" />
+          <button type="button" class="eye" id="eyeBtn" aria-label="Show password">👁</button>
+        </div>
+        <p class="hint" id="passHint">Password minimum 6 characters.</p>
+      </div>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" id="remember" /> Remember me
+        </label>
+        <a href="#" class="link" id="forgot">Forgot Password?</a>
+      </div>
+
+      <button type="submit" class="btn-primary" id="loginBtn">
+        <span class="spinner"></span><span id="btnText">Login</span>
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+    <p class="alt">New to eSewa? <a href="#">Create an account</a></p>
+
+    <p class="secure">🔒 Your login is secured with 256-bit encryption</p>
+  </section>
+</main>
+
+<footer>
+  © 2026 eSewa Clone &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; <a href="#">Privacy</a>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const form       = document.getElementById('loginForm');
+  const mobile     = document.getElementById('mobile');
+  const password   = document.getElementById('password');
+  const mobileWrap = document.getElementById('mobileWrap');
+  const passWrap   = document.getElementById('passWrap');
+  const mobileHint = document.getElementById('mobileHint');
+  const passHint   = document.getElementById('passHint');
+  const eyeBtn     = document.getElementById('eyeBtn');
+  const loginBtn   = document.getElementById('loginBtn');
+  const btnText    = document.getElementById('btnText');
+  const toast      = document.getElementById('toast');
+
+  /* only digits in mobile field */
+  mobile.addEventListener('input', () => {
+    mobile.value = mobile.value.replace(/\D/g, '').slice(0, 10);
+    mobileWrap.classList.remove('error');
+    mobileHint.classList.remove('show');
+  });
+
+  password.addEventListener('input', () => {
+    passWrap.classList.remove('error');
+    passHint.classList.remove('show');
+  });
+
+  /* show / hide password */
+  eyeBtn.addEventListener('click', () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    eyeBtn.textContent = show ? '🙈' : '👁';
+    eyeBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  /* toast helper */
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  /* validation */
+  function validate() {
+    let ok = true;
+
+    if (!/^9[78]\d{8}$/.test(mobile.value)) {
+      mobileWrap.classList.add('error');
+      mobileHint.classList.add('show');
+      ok = false;
+    }
+    if (password.value.length < 6) {
+      passWrap.classList.add('error');
+      passHint.classList.add('show');
+      ok = false;
+    }
+    return ok;
+  }
+
+  /* submit */
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    loginBtn.disabled = true;
+    loginBtn.classList.add('loading');
+    btnText.textContent = 'Logging in...';
+
+    /* fake API call */
+    setTimeout(() => {
+      loginBtn.disabled = false;
+      loginBtn.classList.remove('loading');
+      btnText.textContent = 'Login';
+      showToast('Login successful — demo only');
+    }, 1500);
+  });
+
+  document.getElementById('forgot').addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('Password reset link mobile ma pathainchha');
+  });
+
+  /* prefill from "remember me" */
+  const saved = localStorage.getItem('esewa_mobile');
+  if (saved) { mobile.value = saved; document.getElementById('remember').checked = true; }
+  document.getElementById('remember').addEventListener('change', (e) => {
+    e.target.checked
+      ? localStorage.setItem('esewa_mobile', mobile.value)
+      : localStorage.removeItem('esewa_mobile');
+  });
+</script>
+</body>
+  </html>
